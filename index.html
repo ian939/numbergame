@@ -193,7 +193,7 @@
         </button>
         <p class="mt-8 text-lg text-gray-300 text-center">
             승객들을 모두 태우고 내려주세요!<br>
-            20초가 지나면 점수가 깎여요! (최대 50명)
+            30초가 지나면 점수가 깎여요! (최대 50명)
         </p>
     </div>
 
@@ -210,7 +210,7 @@
                         <div class="text-base text-blue-600 font-bold" id="stationStatus">정차 중</div>
                     </div>
                     <div id="timerContainer" class="hidden">
-                        <span class="timer-badge">출발까지: <span id="timeLeft">20</span>초</span>
+                        <span class="timer-badge">출발까지: <span id="timeLeft">30</span>초</span>
                     </div>
                 </div>
 
@@ -303,7 +303,7 @@
             distToNext: 0,
             maxPeople: 50,
             score: 0,
-            timeLeft: 20,
+            timeLeft: 30, // 30초로 변경
             isAngry: false,
             audioStarted: false
         };
@@ -355,7 +355,7 @@
         }
 
         function startStationTimer() {
-            state.timeLeft = 20;
+            state.timeLeft = 30; // 30초로 리셋
             state.isAngry = false;
             document.getElementById('timerContainer').classList.remove('hidden');
             document.getElementById('timeLeft').innerText = state.timeLeft;
