@@ -40,7 +40,7 @@
             position: relative; padding: 10px 0;
         }
 
-        /* 노선도 스타일 (20개 역 대응 최적화) */
+        /* 노선도 스타일 */
         .route-map-area {
             width: 95%;
             background: white;
@@ -95,7 +95,7 @@
             box-shadow: 0 0 6px var(--line-color);
         }
         .node-label {
-            font-size: 0.45rem; /* 역이 많아서 아주 작게 조정 */
+            font-size: 0.45rem;
             color: #475569;
             font-weight: bold;
             text-align: center;
@@ -153,9 +153,6 @@
         .door-container.open .door-left { transform: translateX(-95%); }
         .door-container.open .door-right { transform: translateX(95%); }
 
-        .platform { height: 70px; background: linear-gradient(to bottom, #94a3b8 0%, #64748b 100%); position: relative; border-top: 4px solid #475569; }
-        .yellow-line { height: 6px; background: #fbbf24; width: 100%; position: absolute; top: 4px; background-image: repeating-linear-gradient(90deg, transparent, transparent 20px, #d97706 20px, #d97706 40px); }
-
         .control-panel {
             width: 30%; height: 100%; background-color: #1e293b; border-left: 6px solid #0f172a;
             display: flex; flex-direction: column; padding: 8px; color: white; overflow: hidden;
@@ -209,7 +206,7 @@
             <div onclick="startGame('line4')" class="line-select-card bg-sky-500 hover:bg-sky-400 shadow-xl">4호선 (오이도-대공원)</div>
             <div onclick="startGame('line9')" class="line-select-card bg-yellow-700 hover:bg-yellow-600 shadow-xl">9호선 (김포공항-삼성)</div>
         </div>
-        <p class="mt-10 text-lg text-gray-400">정지선(초록 칸)에 멈추고 30초 안에 출발!</p>
+        <p class="mt-10 text-lg text-gray-400 text-center">정지선에 멈춘 후,<br><b>경적을 울려야</b> 문이 열리고 시간이 흘러요!</p>
     </div>
 
     <div class="main-layout">
@@ -268,7 +265,7 @@
                 <div class="level-progress-container"><div id="levelProgressFill" class="level-progress-fill"></div></div>
             </div>
 
-            <button onclick="playHorn()" class="horn-btn">📢 빵빵!!</button>
+            <button id="hornBtn" onclick="playHorn()" class="horn-btn">📢 빵빵!!</button>
 
             <div class="grid grid-cols-2 gap-2 justify-items-center">
                 <button onclick="toggleDoor(1)" id="btn-1" class="arcade-btn">1번</button>
@@ -326,7 +323,8 @@
             carPeople: [10, 8, 15, 5],
             waitingPeople: [0, 0, 0, 0], leavingPeople: [0, 0, 0, 0],
             distToNext: 0, maxPeople: 50, score: 0, timeLeft: 30,
-            isAngry: false, audioStarted: false
+            isAngry: false, audioStarted: false,
+            isWaitingForHorn: false // 역 도착 후 경적 대기 상태 추가
         };
 
         let audioCtx, trainOsc, trainGain, timerInterval;
@@ -347,15 +345,20 @@
             if(!audioCtx) initAudio();
             init();
             announceArrival(lineData[state.currentLine].stations[state.stationIdx], true);
-            startStationTimer();
+            
+            // 첫 시작 시에도 경적을 울려야 시작되도록 설정
+            state.isWaitingForHorn = true;
+            showMsg("경적을 울려(빵빵!) 문을 열어주세요!");
         }
 
         function goHome() {
             if (timerInterval) clearInterval(timerInterval);
             state.isMoving = false; state.speed = 0;
+            state.isWaitingForHorn = false;
             if(trainGain) trainGain.gain.setValueAtTime(0, audioCtx.currentTime);
             document.getElementById('startOverlay').style.display = 'flex';
             document.getElementById('leverKnob').style.top = '60px';
+            document.getElementById('timerContainer').classList.add('hidden');
         }
 
         function renderInitialElements() {
@@ -420,7 +423,7 @@
         function announceArrival(stationName, isInit = false) {
             const msg = new SpeechSynthesisUtterance();
             msg.lang = 'ko-KR'; msg.rate = 1.1;
-            msg.text = isInit ? `기관사님, 운행을 시작합니다. 이번 역은 ${stationName}입니다.` : `${stationName} 역에 도착합니다. 멈춰주세요!`;
+            msg.text = isInit ? `기관사님, 운행을 시작합니다. 이번 역은 ${stationName}입니다.` : `${stationName} 역에 도착했습니다. 경적을 울려 문을 열어주세요.`;
             window.speechSynthesis.speak(msg);
         }
 
@@ -432,7 +435,36 @@
             g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
             osc1.connect(g); g.connect(audioCtx.destination);
             osc1.start(); osc1.stop(audioCtx.currentTime + 0.4);
-            showMsg("빵빵! 📢");
+            
+            // 도착 후 경적 대기 중일 때 로직
+            if (state.isWaitingForHorn && !state.isMoving) {
+                openAllDoors();
+                startStationTimer();
+                state.isWaitingForHorn = false;
+                showMsg("문이 열렸습니다! 승객들이 타고 내려요.");
+            } else {
+                showMsg("빵빵! 📢");
+            }
+        }
+
+        function openAllDoors() {
+            for(let i=1; i<=4; i++) {
+                state.doors[i-1] = true;
+                const door = document.getElementById(`door-${i}`);
+                const btn = document.getElementById(`btn-${i}`);
+                if(door) door.classList.add('open');
+                if(btn) btn.classList.add('active');
+            }
+        }
+
+        function closeAllDoors() {
+            for(let i=1; i<=4; i++) {
+                state.doors[i-1] = false;
+                const door = document.getElementById(`door-${i}`);
+                const btn = document.getElementById(`btn-${i}`);
+                if(door) door.classList.remove('open');
+                if(btn) btn.classList.remove('active');
+            }
         }
 
         function init() {
@@ -449,7 +481,7 @@
             timerInterval = setInterval(() => {
                 if (!state.isMoving) {
                     state.timeLeft--;
-                    if (state.timeLeft <= 0) { state.timeLeft = 0; state.isAngry = true; showMsg("💢 늦었어요! 출발!"); }
+                    if (state.timeLeft <= 0) { state.timeLeft = 0; state.isAngry = true; showMsg("💢 늦었어요! 문을 닫고 출발하세요!"); }
                     const timerEl = document.getElementById('timeLeft');
                     if(timerEl) timerEl.innerText = state.timeLeft;
                     renderAll();
@@ -507,7 +539,8 @@
                 if (car && state.carPeople[i-1] >= state.maxPeople) car.classList.add('bg-red-100');
                 else if(car) car.classList.remove('bg-red-100');
             }
-            document.getElementById('stationName').innerText = lineData[state.currentLine].stations[state.stationIdx];
+            const stationNameEl = document.getElementById('stationName');
+            if(stationNameEl) stationNameEl.innerText = lineData[state.currentLine].stations[state.stationIdx];
             document.getElementById('totalScore').innerText = state.score;
             
             let currentRank = ranks[0];
@@ -520,7 +553,7 @@
         }
 
         function toggleDoor(num) {
-            if (state.isMoving) return;
+            if (state.isMoving || state.isWaitingForHorn) return;
             state.doors[num-1] = !state.doors[num-1];
             const door = document.getElementById(`door-${num}`);
             const btn = document.getElementById(`btn-${num}`);
@@ -529,7 +562,7 @@
         }
 
         function updatePassengers() {
-            if (state.isMoving) return;
+            if (state.isMoving || state.isWaitingForHorn) return;
             let changed = false;
             state.doors.forEach((isOpen, idx) => {
                 if (isOpen) {
@@ -542,6 +575,8 @@
 
         function tryStart() {
             if (state.doors.some(d => d)) { showMsg("문을 닫으세요!"); state.speed = 0; document.getElementById('leverKnob').style.top = '60px'; return; }
+            if (state.isWaitingForHorn) { showMsg("경적을 먼저 울려주세요!"); state.speed = 0; document.getElementById('leverKnob').style.top = '60px'; return; }
+            
             if (!state.isMoving) {
                 const missed = state.waitingPeople.reduce((a,b)=>a+b, 0) + state.leavingPeople.reduce((a,b)=>a+b, 0);
                 if (missed > 0) { state.score = Math.max(0, state.score - missed * 20); }
@@ -565,10 +600,16 @@
 
                 if (state.distToNext > 50) {
                     state.stationIdx = (state.stationIdx + 1) % lineData[state.currentLine].stations.length;
-                    state.distToNext = 0; generateStationData(); announceArrival(lineData[state.currentLine].stations[state.stationIdx]);
+                    state.distToNext = 0; 
+                    generateStationData(); 
+                    announceArrival(lineData[state.currentLine].stations[state.stationIdx]);
                     renderRouteMap();
                 }
-                startStationTimer(); renderAll();
+                
+                // 도착 후 즉시 타이머를 시작하지 않고 경적 대기 상태로 변경
+                state.isWaitingForHorn = true;
+                renderAll();
+                showMsg("경적을 울려(빵빵!) 문을 열어주세요!");
             }
         }
 
@@ -576,15 +617,19 @@
             if (state.isMoving) {
                 state.distToNext += state.speed * 0.08;
                 const guideLeft = Math.min(85, state.distToNext * 0.85);
-                document.getElementById('guideTrain').style.left = guideLeft + "%";
+                const guideTrain = document.getElementById('guideTrain');
+                if(guideTrain) guideTrain.style.left = guideLeft + "%";
                 const accuracy = Math.abs(100 - state.distToNext);
                 if (state.distToNext > 60) {
-                    document.getElementById('stopTargetZone').style.display = 'flex';
+                    const stopZone = document.getElementById('stopTargetZone');
+                    if(stopZone) stopZone.style.display = 'flex';
                     if (accuracy < 20) { updateSignalLights('green'); showMsg("지금 멈춰요! 🟢"); }
                     else if (accuracy < 50) { updateSignalLights('yellow'); showMsg("준비해요! 🟡"); }
                     else { updateSignalLights('red'); }
                 } else {
-                    updateSignalLights('red'); document.getElementById('stopTargetZone').style.display = 'none';
+                    updateSignalLights('red'); 
+                    const stopZone = document.getElementById('stopTargetZone');
+                    if(stopZone) stopZone.style.display = 'none';
                 }
             }
         }
