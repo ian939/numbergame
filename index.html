@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>1호선 베스트 기관사</title>
+    <title>꼬마 기관사 지하철 여행</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');
@@ -19,365 +19,277 @@
             margin: 0;
         }
 
-        .line1-blue { background-color: #0052A4; }
-        
-        .main-layout {
-            display: flex;
-            height: 100vh;
-            width: 100vw;
+        /* 노선별 테마 컬러 */
+        :root {
+            --line-color: #0052A4;
+            --line-bg: #f0f9ff;
         }
+
+        .theme-line1 { --line-color: #0052A4; --line-bg: #f0f9ff; }
+        .theme-line4 { --line-color: #00A5DE; --line-bg: #e0f2fe; }
+        .theme-line9 { --line-color: #BDB092; --line-bg: #fefce8; }
+
+        .line-theme-bg { background-color: var(--line-color); }
+        .line-theme-border { border-color: var(--line-color); }
+
+        .main-layout { display: flex; height: 100vh; width: 100vw; }
 
         .game-view {
-            width: 70%;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            background-color: #f0f9ff;
-            position: relative;
-            padding: 10px 0;
-            gap: 15px;
+            width: 70%; height: 100%; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; background-color: var(--line-bg);
+            position: relative; padding: 5px 0; gap: 8px;
         }
 
-        .header-area {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-            width: 100%;
-        }
+        .header-area { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; }
 
-        .train-station-area {
-            display: flex;
-            flex-direction: column;
-            width: 100%;
-            max-width: 95%;
+        .stop-guide-container {
+            width: 70%; height: 25px; background: #e2e8f0; border: 3px solid #475569;
+            border-radius: 15px; position: relative; margin: 5px 0; overflow: visible;
         }
+        .stop-line { position: absolute; right: 15%; top: 0; bottom: 0; width: 8px; background: #22c55e; border-radius: 4px; box-shadow: 0 0 8px #22c55e; }
+        .guide-train-icon { position: absolute; left: 0%; top: -6px; font-size: 1.3rem; transition: left 0.1s linear; }
 
-        .train-track-area {
-            display: flex;
-            gap: 8px;
-            align-items: flex-end;
-            z-index: 20;
-            padding: 0 10px;
-        }
+        .signal-light { width: 30px; height: 30px; border-radius: 50%; background-color: #334155; border: 2px solid #1e293b; }
+        .signal-red { background-color: #ef4444; box-shadow: 0 0 15px #ef4444; }
+        .signal-yellow { background-color: #facc15; box-shadow: 0 0 15px #facc15; }
+        .signal-green { background-color: #22c55e; box-shadow: 0 0 15px #22c55e; }
 
-        .platform {
-            height: 90px;
-            background: linear-gradient(to bottom, #94a3b8 0%, #64748b 100%);
-            position: relative;
-            border-top: 6px solid #475569;
-            width: 100%;
+        .train-station-area { display: flex; flex-direction: column; width: 100%; max-width: 95%; position: relative; }
+
+        #stopTargetZone {
+            position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%);
+            width: 220px; height: 40px; background: rgba(34, 197, 94, 0.4);
+            border: 4px solid #166534; border-radius: 12px; z-index: 10; display: none;
+            justify-content: center; align-items: center; color: #064e3b; font-weight: bold;
+            animation: blinkTarget 1s infinite;
         }
-        
-        .yellow-line {
-            height: 8px;
-            background: #fbbf24;
-            width: 100%;
-            position: absolute;
-            top: 8px;
-            background-image: repeating-linear-gradient(90deg, transparent, transparent 20px, #d97706 20px, #d97706 40px);
-        }
+        @keyframes blinkTarget { 0%, 100% { background: rgba(34, 197, 94, 0.4); } 50% { background: rgba(34, 197, 94, 0.7); } }
 
         .train-car {
-            flex: 1;
-            height: 150px;
-            background: #e2e8f0;
-            border: 5px solid #0052A4;
-            border-radius: 12px 12px 0 0;
-            position: relative;
-            box-shadow: inset 0 -5px 0 rgba(0,0,0,0.1);
+            flex: 1; height: 130px; background: #e2e8f0; border: 5px solid var(--line-color);
+            border-radius: 12px 12px 0 0; position: relative;
         }
 
         .car-display {
-            background: #bae6fd;
-            border: 3px solid #0052A4;
-            margin: 4px;
-            border-radius: 8px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 65px;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
-            padding: 2px;
+            background: #bae6fd; border: 3px solid var(--line-color); margin: 3px;
+            border-radius: 8px; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; height: 55px; padding: 2px;
         }
 
         .door-container {
-            width: 50px;
-            height: 70px;
-            background: #94a3b8;
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            border: 2px solid #0052A4;
-            z-index: 21;
-            border-bottom: none;
+            width: 45px; height: 60px; background: #94a3b8; position: absolute; bottom: 0; left: 50%;
+            transform: translateX(-50%); display: flex; border: 2px solid var(--line-color); z-index: 21;
         }
-        .door-leaf {
-            width: 50%;
-            height: 100%;
-            background: #cbd5e1;
-            border: 1px solid #0052A4;
-            transition: transform 0.6s ease-in-out;
-        }
+        .door-leaf { width: 50%; height: 100%; background: #cbd5e1; border: 1px solid var(--line-color); transition: transform 0.6s ease-in-out; }
         .door-container.open .door-left { transform: translateX(-95%); }
         .door-container.open .door-right { transform: translateX(95%); }
 
+        .platform { height: 80px; background: linear-gradient(to bottom, #94a3b8 0%, #64748b 100%); position: relative; border-top: 5px solid #475569; }
+        .yellow-line { height: 8px; background: #fbbf24; width: 100%; position: absolute; top: 6px; background-image: repeating-linear-gradient(90deg, transparent, transparent 20px, #d97706 20px, #d97706 40px); }
+
         .control-panel {
-            width: 30%;
-            height: 100%;
-            background-color: #1e293b;
-            border-left: 6px solid #0f172a;
-            display: flex;
-            flex-direction: column;
-            padding: 15px;
-            color: white;
-            overflow: hidden;
+            width: 30%; height: 100%; background-color: #1e293b; border-left: 6px solid #0f172a;
+            display: flex; flex-direction: column; padding: 10px; color: white; overflow: hidden;
+            justify-content: space-between;
         }
 
-        .score-box {
-            background: linear-gradient(to bottom, #ffd700, #ffa500);
-            color: black;
-            padding: 10px;
-            border-radius: 12px;
-            text-align: center;
-            font-weight: 900;
-            border: 3px solid #b8860b;
-            margin-bottom: 12px;
-            position: relative;
-        }
+        .score-box { background: linear-gradient(to bottom, #ffd700, #ffa500); color: black; padding: 6px; border-radius: 10px; text-align: center; font-weight: 900; border: 2px solid #b8860b; }
+        .level-progress-container { width: 100%; height: 8px; background: rgba(0,0,0,0.2); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+        .level-progress-fill { height: 100%; background: #22c55e; width: 0%; transition: width 0.5s ease; }
 
-        .badge-display {
-            display: inline-block;
-            background: white;
-            padding: 2px 10px;
-            border-radius: 99px;
-            font-size: 0.8rem;
-            margin-top: 4px;
-            border: 2px solid #d97706;
-        }
-
-        .lever-track {
-            width: 60px;
-            height: 140px;
-            background: #000;
-            border-radius: 30px;
-            position: relative;
-            margin: 5px 0;
-        }
-        .lever-knob {
-            width: 80px;
-            height: 50px;
-            background: linear-gradient(to bottom, #ef4444, #b91c1c);
-            border-radius: 12px;
-            position: absolute;
-            left: -10px;
-            cursor: pointer;
-            z-index: 100;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
-        }
+        .lever-track { width: 45px; height: 120px; background: #000; border-radius: 20px; position: relative; margin: 3px 0; }
+        .lever-knob { width: 70px; height: 40px; background: linear-gradient(to bottom, #ef4444, #b91c1c); border-radius: 10px; position: absolute; left: -12.5px; cursor: pointer; z-index: 100; box-shadow: 0 4px 6px rgba(0,0,0,0.5); }
 
         .arcade-btn {
-            background: #ef4444;
-            border-bottom: 5px solid #991b1b;
-            border-radius: 50%;
-            height: 60px;
-            width: 60px;
-            font-weight: bold;
-            font-size: 1.2rem;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
-            transition: all 0.1s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            background: #ef4444; border-bottom: 4px solid #991b1b; border-radius: 50%;
+            height: 48px; width: 48px; font-weight: bold; display: flex; align-items: center; justify-content: center;
         }
-        .arcade-btn.active {
-            background: #22c55e;
-            border-bottom-width: 1px;
-            transform: translateY(4px);
-        }
+        .arcade-btn.active { background: #22c55e; border-bottom-width: 1px; transform: translateY(3px); }
 
-        .horn-btn {
-            background: #facc15;
-            border-bottom: 5px solid #ca8a04;
-            border-radius: 15px;
-            width: 100%;
-            padding: 12px;
-            font-size: 1.5rem;
-            font-weight: 900;
-            color: #422006;
-            box-shadow: 0 6px 12px rgba(0,0,0,0.4);
-            transition: all 0.1s;
-        }
-        .horn-btn:active {
-            transform: translateY(4px);
-            border-bottom-width: 1px;
-        }
+        .horn-btn { background: #facc15; border-radius: 10px; width: 100%; padding: 8px; font-size: 1rem; font-weight: 900; color: #422006; box-shadow: 0 4px 0 #ca8a04; }
+        .horn-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #ca8a04; }
 
-        .moving-bg {
-            animation: bgMove 5s linear infinite;
-            background-image: linear-gradient(90deg, #f0f9ff 0%, #e0f2fe 50%, #f0f9ff 100%);
-            background-size: 1200px 100%;
-        }
-        @keyframes bgMove {
-            from { background-position: 0 0; }
-            to { background-position: -1200px 0; }
-        }
+        .home-btn { background: #475569; border-radius: 10px; width: 100%; padding: 6px; font-size: 0.9rem; color: white; margin-top: 5px; }
 
         #startOverlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.95);
-            z-index: 1000;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            text-align: center;
-            padding: 20px;
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 1000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; color: white;
         }
+
+        .line-select-card {
+            width: 250px; padding: 20px; border-radius: 20px; text-align: center; cursor: pointer;
+            transition: transform 0.2s; font-size: 1.5rem; font-weight: bold;
+        }
+        .line-select-card:hover { transform: scale(1.05); }
     </style>
 </head>
-<body>
+<body class="theme-line1">
 
+    <!-- 노선 선택 및 시작 화면 -->
     <div id="startOverlay">
-        <h1 class="text-4xl md:text-5xl font-bold mb-6 text-blue-400">1호선 베스트 기관사</h1>
-        <button onclick="startGame()" class="bg-yellow-500 text-black text-3xl px-12 py-6 rounded-full font-black shadow-2xl transition hover:scale-105 active:scale-95">
-            운전 시작! 🚀
-        </button>
-        <p class="mt-8 text-xl text-gray-300">
-            점수를 모아 '지하철 왕' 뱃지를 획득하세요!<br>
-            노란색 경적 버튼을 누르면 빵빵! 소리가 나요.
-        </p>
+        <h1 class="text-4xl md:text-5xl font-bold mb-10 text-blue-400">어떤 지하철을 운전할까요?</h1>
+        <div class="flex flex-wrap justify-center gap-6">
+            <div onclick="startGame('line1')" class="line-select-card bg-blue-700 hover:bg-blue-600">1호선 (서울역)</div>
+            <div onclick="startGame('line4')" class="line-select-card bg-sky-500 hover:bg-sky-400">4호선 (명동역)</div>
+            <div onclick="startGame('line9')" class="line-select-card bg-yellow-700 hover:bg-yellow-600">9호선 (급행열차)</div>
+        </div>
+        <p class="mt-12 text-xl text-gray-300">정지선에 맞춰 멈추고 30초 안에 출발하세요!</p>
     </div>
 
     <div class="main-layout">
-        <!-- 게임 화면 (70%) -->
         <div id="world" class="game-view">
             <div class="header-area">
-                <div class="bg-white border-4 border-[#0052A4] rounded-full px-8 py-2 shadow-lg flex items-center gap-3">
-                    <div class="w-8 h-8 line1-blue rounded-full text-white flex items-center justify-center font-bold text-lg">1</div>
+                <div class="bg-white border-4 line-theme-border rounded-full px-8 py-2 shadow-lg flex items-center gap-3">
+                    <div id="lineNumBadge" class="w-8 h-8 line-theme-bg rounded-full text-white flex items-center justify-center font-bold text-lg">1</div>
                     <div id="stationName" class="text-2xl font-black text-gray-800">서울역</div>
-                    <div class="text-lg text-blue-600 font-bold" id="stationStatus">정차 중</div>
                 </div>
-                <div id="timerContainer" class="hidden">
-                    <div class="bg-red-500 text-white px-6 py-2 rounded-full text-xl animate-pulse font-bold">
+
+                <div class="stop-guide-container" id="guideBar">
+                    <div class="stop-line"></div>
+                    <div id="guideTrain" class="guide-train-icon">🚃</div>
+                </div>
+
+                <div class="flex gap-4 bg-gray-800 p-2 rounded-xl border-2 border-gray-600">
+                    <div id="light-red" class="signal-light signal-red"></div>
+                    <div id="light-yellow" class="signal-light"></div>
+                    <div id="light-green" class="signal-light"></div>
+                </div>
+
+                <!-- 타이머 영역 복원 -->
+                <div id="timerContainer" class="mt-2 hidden">
+                    <div class="bg-red-500 text-white px-6 py-1 rounded-full text-lg font-bold">
                         출발까지: <span id="timeLeft">30</span>초
                     </div>
                 </div>
             </div>
 
             <div class="train-station-area">
-                <div id="train" class="train-track-area">
-                    <script>
-                        const carEmojisList = ["🧒", "👧", "🧑", "👩"];
-                        for(let i=1; i<=4; i++) {
-                            document.write(`
-                                <div id="car-${i}" class="train-car">
-                                    <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs font-bold text-blue-900 bg-white/90 px-2 rounded shadow-sm">${i}호차</div>
-                                    <div class="car-display">
-                                        <div class="text-lg font-bold" id="count-${i}">${carEmojisList[i-1]} x 0</div>
-                                        <div class="text-xs text-red-600 font-bold" id="off-${i}">🏃 x 0 (내릴 분)</div>
-                                    </div>
-                                    <div id="door-${i}" class="door-container">
-                                        <div class="door-leaf door-left"></div>
-                                        <div class="door-leaf door-right"></div>
-                                    </div>
-                                </div>
-                            `);
-                        }
-                    </script>
+                <div id="stopTargetZone"><span>▼ 여기에 멈춰요! ▼</span></div>
+                <div id="train" class="flex gap-2 px-4 relative z-20 items-end">
+                    <!-- JS로 렌더링됨 -->
                 </div>
                 <div class="platform">
                     <div class="yellow-line"></div>
-                    <div class="flex justify-around items-end h-full pb-3 px-4">
-                        <script>
-                            for(let i=1; i<=4; i++) {
-                                document.write(`
-                                    <div class="flex flex-col items-center">
-                                        <span class="text-blue-900 font-black text-xs mb-1">${i}번 승강장</span>
-                                        <div id="waiting-${i}" class="text-xl bg-white/80 rounded-lg px-3 py-1 font-black shadow-sm text-blue-700">👤 x 0</div>
-                                    </div>
-                                `);
-                            }
-                        </script>
+                    <div id="platformPeople" class="flex justify-around items-end h-full pb-3 px-4">
+                        <!-- JS로 렌더링됨 -->
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- 조종실 (30%) -->
         <div class="control-panel">
-            <h2 class="text-xl font-bold mb-3 text-center">기관사 조종석</h2>
+            <h2 class="text-lg font-bold text-center text-blue-300">조종석</h2>
             
             <div class="score-box">
-                <div class="text-xs font-bold opacity-80 uppercase tracking-wider">Driver Score</div>
-                <div id="totalScore" class="text-4xl font-black">0</div>
-                <div id="badgeDisplay" class="badge-display">🔰 초보 기관사</div>
+                <div id="totalScore" class="text-3xl font-black">0</div>
+                <div id="badgeDisplay" class="text-[0.7rem] bg-white px-2 py-0.5 rounded-full mt-1 border-2 border-orange-400 text-orange-700">🔰 초보 기관사</div>
+                <div class="level-progress-container"><div id="levelProgressFill" class="level-progress-fill"></div></div>
             </div>
 
-            <!-- 경적 버튼 -->
-            <div class="mb-4">
-                <button onclick="playHorn()" class="horn-btn">📢 빵빵!! (경적)</button>
-            </div>
+            <button onclick="playHorn()" class="horn-btn">📢 빵빵!!</button>
 
-            <div class="grid grid-cols-2 gap-4 justify-items-center mb-4">
+            <div class="grid grid-cols-2 gap-2 justify-items-center">
                 <button onclick="toggleDoor(1)" id="btn-1" class="arcade-btn">1번</button>
                 <button onclick="toggleDoor(2)" id="btn-2" class="arcade-btn">2번</button>
                 <button onclick="toggleDoor(3)" id="btn-3" class="arcade-btn">3번</button>
                 <button onclick="toggleDoor(4)" id="btn-4" class="arcade-btn">4번</button>
             </div>
 
-            <div class="bg-slate-700 p-3 rounded-3xl flex flex-col items-center border-4 border-slate-600 shadow-inner flex-1 justify-center">
-                <div class="flex justify-between w-full font-black text-sm mb-2">
+            <div class="bg-slate-700 p-2 rounded-2xl flex flex-col items-center border-4 border-slate-600 shadow-inner flex-1 justify-center max-h-[160px]">
+                <div class="flex justify-between w-full font-black text-xs mb-1 px-2">
                     <span class="text-green-400">출발 ▲</span>
                     <span class="text-red-400">정지 ▼</span>
                 </div>
                 <div class="lever-track" id="leverTrack">
-                    <div id="leverKnob" class="lever-knob" style="top: 90px;"></div>
+                    <div id="leverKnob" class="lever-knob" style="top: 75px;"></div>
                 </div>
             </div>
 
-            <div id="statusMsg" class="mt-4 bg-black/60 text-yellow-300 p-2 rounded-2xl text-center text-sm border-2 border-yellow-500/30 min-h-[50px] flex items-center justify-center font-bold">
-                오늘도 안전 운행!
+            <div id="statusMsg" class="mt-2 bg-black/60 text-yellow-300 p-2 rounded-xl text-center text-xs border-2 border-yellow-500/30 min-h-[40px] flex items-center justify-center font-bold">
+                운행 대기 중
             </div>
+
+            <!-- 홈 버튼 -->
+            <button onclick="goHome()" class="home-btn">🏠 노선 선택으로</button>
         </div>
     </div>
 
     <script>
-        const stations = ["서울역", "시청", "종각", "종로3가", "종로5가", "동대문", "신설동", "제기동", "청량리"];
-        const carEmojis = ["🧒", "👧", "🧑", "👩"];
-        
-        const state = {
+        const lineData = {
+            line1: { name: "1", color: "theme-line1", stations: ["서울역", "시청", "종각", "종로3가", "종로5가", "동대문"] },
+            line4: { name: "4", color: "theme-line4", stations: ["명동", "충무로", "동대문역사문화공원", "혜화", "성신여대입구"] },
+            line9: { name: "9", color: "theme-line9", stations: ["김포공항", "당산", "여의도", "노량진", "동작", "신논현"] }
+        };
+
+        const ranks = [
+            { name: "🔰 초보 기관사", min: 0, max: 1000, color: "#94a3b8" },
+            { name: "🌟 베스트 기관사", min: 1000, max: 3000, color: "#3b82f6" },
+            { name: "🏆 지하철 장인", min: 3000, max: 6000, color: "#8b5cf6" },
+            { name: "👑 지하철 왕", min: 6000, max: 10000, color: "#ef4444" }
+        ];
+
+        let state = {
+            currentLine: 'line1',
             stationIdx: 0,
-            isMoving: false,
-            speed: 0,
+            isMoving: false, speed: 0,
             doors: [false, false, false, false],
             carPeople: [10, 8, 15, 5],
-            waitingPeople: [0, 0, 0, 0],
-            leavingPeople: [0, 0, 0, 0],
-            distToNext: 0,
-            maxPeople: 50,
-            score: 0,
-            timeLeft: 30,
-            isAngry: false,
-            audioStarted: false
+            waitingPeople: [0, 0, 0, 0], leavingPeople: [0, 0, 0, 0],
+            distToNext: 0, maxPeople: 50, score: 0, timeLeft: 30,
+            isAngry: false, audioStarted: false
         };
 
         let audioCtx, trainOsc, trainGain, timerInterval;
 
-        function startGame() {
+        function startGame(lineKey) {
+            state.currentLine = lineKey;
+            document.body.className = lineData[lineKey].color;
+            document.getElementById('lineNumBadge').innerText = lineData[lineKey].name;
             document.getElementById('startOverlay').style.display = 'none';
+            
+            // 기차 및 승강장 초기 렌더링
+            renderInitialElements();
+            
             state.audioStarted = true;
-            initAudio();
+            if(!audioCtx) initAudio();
             init();
-            announceArrival(stations[state.stationIdx], true);
+            announceArrival(lineData[state.currentLine].stations[state.stationIdx], true);
             startStationTimer();
+        }
+
+        function goHome() {
+            if (timerInterval) clearInterval(timerInterval);
+            state.isMoving = false;
+            state.speed = 0;
+            if(trainGain) trainGain.gain.setValueAtTime(0, audioCtx.currentTime);
+            document.getElementById('startOverlay').style.display = 'flex';
+            document.getElementById('leverKnob').style.top = '75px';
+        }
+
+        function renderInitialElements() {
+            const trainBox = document.getElementById('train');
+            const platformBox = document.getElementById('platformPeople');
+            trainBox.innerHTML = '';
+            platformBox.innerHTML = '';
+            const carEmojis = ["🧒", "👧", "🧑", "👩"];
+            for(let i=1; i<=4; i++) {
+                trainBox.innerHTML += `
+                    <div id="car-${i}" class="train-car">
+                        <div class="absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] font-bold text-blue-900 bg-white/90 px-1 rounded shadow-sm">${i}호차</div>
+                        <div class="car-display">
+                            <div class="text-base font-bold" id="count-${i}">${carEmojis[i-1]} x 0</div>
+                            <div class="text-[10px] text-red-600 font-bold" id="off-${i}">🏃 x 0</div>
+                        </div>
+                        <div id="door-${i}" class="door-container">
+                            <div class="door-leaf door-left"></div><div class="door-leaf door-right"></div>
+                        </div>
+                    </div>`;
+                platformBox.innerHTML += `
+                    <div class="flex flex-col items-center">
+                        <span class="text-blue-900 font-black text-[10px] mb-1">${i}번</span>
+                        <div id="waiting-${i}" class="text-lg bg-white/80 rounded-lg px-3 py-0.5 font-black shadow-sm text-blue-700">👤 x 0</div>
+                    </div>`;
+            }
         }
 
         function initAudio() {
@@ -387,100 +299,80 @@
             trainOsc.type = 'sawtooth';
             trainOsc.frequency.setValueAtTime(40, audioCtx.currentTime);
             trainGain.gain.setValueAtTime(0, audioCtx.currentTime);
-            trainOsc.connect(trainGain);
-            trainGain.connect(audioCtx.destination);
+            trainOsc.connect(trainGain); trainGain.connect(audioCtx.destination);
             trainOsc.start();
         }
 
         function setTrainSound(speed) {
             if (!audioCtx) return;
-            const volume = Math.min(speed / 100, 0.1);
+            const volume = Math.min(speed / 100, 0.08);
             trainGain.gain.setTargetAtTime(volume, audioCtx.currentTime, 0.1);
             trainOsc.frequency.setTargetAtTime(40 + speed, audioCtx.currentTime, 0.1);
         }
 
         function announceArrival(stationName, isInit = false) {
             const msg = new SpeechSynthesisUtterance();
-            msg.lang = 'ko-KR';
-            msg.rate = 1.1;
-            msg.text = isInit ? `기관사님, 반갑습니다. 이번 역은 ${stationName}입니다.` : `이번 역은 ${stationName} 역입니다.`;
+            msg.lang = 'ko-KR'; msg.rate = 1.1;
+            msg.text = isInit ? `기관사님, ${lineData[state.currentLine].name}호선 운행을 시작합니다. 이번 역은 ${stationName}입니다.` : `${stationName} 역에 도착합니다. 멈춰주세요!`;
             window.speechSynthesis.speak(msg);
         }
 
         function playHorn() {
             if (!audioCtx) return;
-            const osc1 = audioCtx.createOscillator();
-            const osc2 = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            
-            osc1.type = 'square';
-            osc2.type = 'square';
-            osc1.frequency.setValueAtTime(220, audioCtx.currentTime); // 낮은음
-            osc2.frequency.setValueAtTime(440, audioCtx.currentTime); // 높은음 (화음)
-            
-            g.gain.setValueAtTime(0, audioCtx.currentTime);
-            g.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 0.05);
-            g.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5);
-            
-            osc1.connect(g);
-            osc2.connect(g);
-            g.connect(audioCtx.destination);
-            
-            osc1.start();
-            osc2.start();
-            osc1.stop(audioCtx.currentTime + 0.5);
-            osc2.stop(audioCtx.currentTime + 0.5);
-            
-            showMsg("빵빵! 경적을 울렸습니다! 📢");
+            const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+            osc.type = 'square'; osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+            g.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+            showMsg("빵빵! 📢");
         }
 
         function init() {
-            generateStationData();
-            renderAll();
-            setupLever();
+            generateStationData(); renderAll(); setupLever();
             setInterval(updatePassengers, 800);
             setInterval(updateDrive, 100);
         }
 
         function startStationTimer() {
-            state.timeLeft = 30;
-            state.isAngry = false;
+            state.timeLeft = 30; state.isAngry = false;
             document.getElementById('timerContainer').classList.remove('hidden');
-            document.getElementById('timeLeft').innerText = state.timeLeft;
-            
+            updateSignalLights('red');
             if (timerInterval) clearInterval(timerInterval);
             timerInterval = setInterval(() => {
                 if (!state.isMoving) {
                     state.timeLeft--;
-                    if (state.timeLeft <= 0) {
-                        state.timeLeft = 0;
-                        state.isAngry = true;
-                        showMsg("💢 승객들이 화가 났어요! 어서 출발하세요!");
-                    }
-                    document.getElementById('timeLeft').innerText = state.timeLeft;
+                    if (state.timeLeft <= 0) { state.timeLeft = 0; state.isAngry = true; showMsg("💢 너무 늦었어요! 출발하세요!"); }
+                    const timerEl = document.getElementById('timeLeft');
+                    if(timerEl) timerEl.innerText = state.timeLeft;
                     renderAll();
                 }
             }, 1000);
+        }
+
+        function updateSignalLights(color) {
+            document.getElementById('light-red').className = 'signal-light' + (color === 'red' ? ' signal-red' : '');
+            document.getElementById('light-yellow').className = 'signal-light' + (color === 'yellow' ? ' signal-yellow' : '');
+            document.getElementById('light-green').className = 'signal-light' + (color === 'green' ? ' signal-green' : '');
         }
 
         function setupLever() {
             const knob = document.getElementById('leverKnob');
             const track = document.getElementById('leverTrack');
             let isDragging = false;
-
             const onMove = (clientY) => {
                 if (!isDragging) return;
                 const rect = track.getBoundingClientRect();
-                let newTop = clientY - rect.top - 25;
+                let newTop = clientY - rect.top - 20;
                 if (newTop < 5) newTop = 5;
-                if (newTop > 90) newTop = 90; // 아이패드 레이아웃 최적화
+                if (newTop > 75) newTop = 75;
                 knob.style.top = newTop + 'px';
-                state.speed = (90 - newTop) / 0.8;
+                // 감도 조항: 속도 계산식을 조금 더 완만하게 (75-newTop)/0.9
+                state.speed = (75 - newTop) / 0.9;
                 setTrainSound(state.speed);
                 if (state.speed > 8) tryStart();
-                else if (state.speed < 3 && state.isMoving) tryStop();
+                else if (state.speed < 2 && state.isMoving) tryStop();
             };
-
             knob.addEventListener('mousedown', () => isDragging = true);
             window.addEventListener('mousemove', (e) => onMove(e.clientY));
             window.addEventListener('mouseup', () => isDragging = false);
@@ -496,37 +388,31 @@
             }
         }
 
-        function updateBadge() {
-            const badge = document.getElementById('badgeDisplay');
-            if (state.score < 1000) {
-                badge.innerText = "🔰 초보 기관사";
-                badge.style.borderColor = "#94a3b8";
-            } else if (state.score < 3000) {
-                badge.innerText = "🌟 베스트 기관사";
-                badge.style.borderColor = "#3b82f6";
-            } else if (state.score < 6000) {
-                badge.innerText = "🏆 1호선 장인";
-                badge.style.borderColor = "#8b5cf6";
-            } else {
-                badge.innerText = "👑 지하철 왕";
-                badge.style.borderColor = "#ef4444";
-                badge.classList.add('animate-bounce');
-            }
-        }
-
         function renderAll() {
+            const emojis = ["🧒", "👧", "🧑", "👩"];
             for(let i=1; i<=4; i++) {
-                document.getElementById(`count-${i}`).innerText = `${carEmojis[i-1]} x ${state.carPeople[i-1]}${state.isAngry ? ' 💢' : ''}`;
-                document.getElementById(`off-${i}`).innerText = `🏃 x ${state.leavingPeople[i-1]} (내릴 분)`;
-                const wait = document.getElementById(`waiting-${i}`);
-                wait.innerText = state.isMoving ? '' : `👤 x ${state.waitingPeople[i-1]}`;
+                const countEl = document.getElementById(`count-${i}`);
+                const offEl = document.getElementById(`off-${i}`);
+                const waitEl = document.getElementById(`waiting-${i}`);
+                if(countEl) countEl.innerText = `${emojis[i-1]} x ${state.carPeople[i-1]}${state.isAngry ? ' 💢' : ''}`;
+                if(offEl) offEl.innerText = `🏃 x ${state.leavingPeople[i-1]}`;
+                if(waitEl) waitEl.innerText = state.isMoving ? '' : `👤 x ${state.waitingPeople[i-1]}`;
                 const car = document.getElementById(`car-${i}`);
-                if (state.carPeople[i-1] >= state.maxPeople) car.classList.add('bg-red-200');
-                else car.classList.remove('bg-red-200');
+                if (car) {
+                    if (state.carPeople[i-1] >= state.maxPeople) car.classList.add('bg-red-100');
+                    else car.classList.remove('bg-red-100');
+                }
             }
-            document.getElementById('stationName').innerText = stations[state.stationIdx];
+            document.getElementById('stationName').innerText = lineData[state.currentLine].stations[state.stationIdx];
             document.getElementById('totalScore').innerText = state.score;
-            updateBadge();
+            
+            let currentRank = ranks[0];
+            for (let r of ranks) { if (state.score >= r.min) currentRank = r; }
+            const badge = document.getElementById('badgeDisplay');
+            badge.innerText = currentRank.name;
+            badge.style.borderColor = currentRank.color;
+            const progress = ((state.score - currentRank.min) / (currentRank.max - currentRank.min)) * 100;
+            document.getElementById('levelProgressFill').style.width = Math.min(100, progress) + "%";
         }
 
         function toggleDoor(num) {
@@ -534,22 +420,8 @@
             state.doors[num-1] = !state.doors[num-1];
             const door = document.getElementById(`door-${num}`);
             const btn = document.getElementById(`btn-${num}`);
-            if (state.doors[num-1]) {
-                door.classList.add('open'); btn.classList.add('active'); playTone(440, 0.1);
-            } else {
-                door.classList.remove('open'); btn.classList.remove('active'); playTone(330, 0.1);
-            }
-        }
-
-        function playTone(freq, dur) {
-            if (!audioCtx) return;
-            const osc = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            osc.connect(g); g.connect(audioCtx.destination);
-            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-            g.gain.setValueAtTime(0.05, audioCtx.currentTime);
-            g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-            osc.start(); osc.stop(audioCtx.currentTime + dur);
+            if (state.doors[num-1]) { door.classList.add('open'); btn.classList.add('active'); }
+            else { door.classList.remove('open'); btn.classList.remove('active'); }
         }
 
         function updatePassengers() {
@@ -557,77 +429,66 @@
             let changed = false;
             state.doors.forEach((isOpen, idx) => {
                 if (isOpen) {
-                    if (state.leavingPeople[idx] > 0) {
-                        state.leavingPeople[idx]--; state.carPeople[idx]--;
-                        state.score += 10;
-                        changed = true;
-                    } 
-                    if (state.waitingPeople[idx] > 0 && state.carPeople[idx] < state.maxPeople) {
-                        state.waitingPeople[idx]--; state.carPeople[idx]++;
-                        state.score += 10;
-                        changed = true;
-                    }
+                    if (state.leavingPeople[idx] > 0) { state.leavingPeople[idx]--; state.carPeople[idx]--; state.score += 10; changed = true; } 
+                    else if (state.waitingPeople[idx] > 0 && state.carPeople[idx] < state.maxPeople) { state.waitingPeople[idx]--; state.carPeople[idx]++; state.score += 10; changed = true; }
                 }
             });
             if (changed) renderAll();
         }
 
         function tryStart() {
-            if (state.doors.some(d => d)) {
-                showMsg("문을 닫아야 출발할 수 있어요!");
-                state.speed = 0; document.getElementById('leverKnob').style.top = '90px';
-                setTrainSound(0); return;
-            }
+            if (state.doors.some(d => d)) { showMsg("문을 닫으세요!"); state.speed = 0; document.getElementById('leverKnob').style.top = '75px'; return; }
             if (!state.isMoving) {
-                const missedWait = state.waitingPeople.reduce((a,b)=>a+b, 0);
-                const missedLeave = state.leavingPeople.reduce((a,b)=>a+b, 0);
-                let penalty = (missedWait + missedLeave) * 20;
-                
-                if (state.isAngry) penalty += 100;
-                
-                if (penalty > 0) {
-                    state.score = Math.max(0, state.score - penalty);
-                    showMsg(`감점! 승객 ${missedWait + missedLeave}명을 놓쳤어요! (-${penalty})`);
-                } else {
-                    showMsg("완벽해요! 모든 승객을 태우고 출발!");
-                }
-                
+                const missed = state.waitingPeople.reduce((a,b)=>a+b, 0) + state.leavingPeople.reduce((a,b)=>a+b, 0);
+                if (missed > 0) { state.score = Math.max(0, state.score - missed * 20); }
+                if (state.isAngry) state.score = Math.max(0, state.score - 100);
                 state.isMoving = true;
-                if (timerInterval) clearInterval(timerInterval);
+                document.getElementById('stopTargetZone').style.display = 'none';
                 document.getElementById('timerContainer').classList.add('hidden');
-                document.getElementById('stationStatus').innerText = "달리는 중";
-                document.getElementById('world').classList.add('moving-bg');
+                if (timerInterval) clearInterval(timerInterval);
                 renderAll();
             }
         }
 
         function tryStop() {
             if (state.isMoving) {
-                state.isMoving = false;
-                document.getElementById('world').classList.remove('moving-bg');
-                setTrainSound(0);
+                state.isMoving = false; setTrainSound(0);
+                document.getElementById('stopTargetZone').style.display = 'none';
+                const accuracy = Math.abs(100 - state.distToNext);
+                if (accuracy < 20) { state.score += 100; showMsg("🎯 PERFECT! (+100)"); }
+                else if (accuracy < 40) { state.score += 50; showMsg("👍 GOOD! (+50)"); }
+                else { state.score = Math.max(0, state.score - 50); showMsg("⚠️ 정차 범위 이탈! (-50)"); }
+
                 if (state.distToNext > 50) {
-                    state.stationIdx = (state.stationIdx + 1) % stations.length;
-                    state.distToNext = 0;
-                    generateStationData();
-                    announceArrival(stations[state.stationIdx]);
+                    state.stationIdx = (state.stationIdx + 1) % lineData[state.currentLine].stations.length;
+                    state.distToNext = 0; generateStationData(); announceArrival(lineData[state.currentLine].stations[state.stationIdx]);
                 }
-                startStationTimer();
-                document.getElementById('stationStatus').innerText = "정차 중";
-                renderAll();
+                startStationTimer(); renderAll();
             }
         }
 
         function updateDrive() {
             if (state.isMoving) {
-                state.distToNext += state.speed * 0.12;
-                if (state.distToNext > 85) showMsg("곧 역에 도착합니다! 속도를 줄이세요.");
+                // 속도 반응 조정: distToNext 증가분을 조금 더 낮춤 (0.12 -> 0.08)
+                state.distToNext += state.speed * 0.08;
+                
+                const guideLeft = Math.min(85, state.distToNext * 0.85);
+                document.getElementById('guideTrain').style.left = guideLeft + "%";
+
+                const accuracy = Math.abs(100 - state.distToNext);
+                if (state.distToNext > 60) {
+                    document.getElementById('stopTargetZone').style.display = 'flex';
+                    if (accuracy < 20) { updateSignalLights('green'); showMsg("지금 멈추세요! 🟢"); }
+                    else if (accuracy < 50) { updateSignalLights('yellow'); showMsg("준비하세요! 🟡"); }
+                    else { updateSignalLights('red'); }
+                } else {
+                    updateSignalLights('red');
+                    document.getElementById('stopTargetZone').style.display = 'none';
+                }
             }
         }
 
-        function showMsg(m) {
-            document.getElementById('statusMsg').innerText = m;
-        }
+        function showMsg(m) { document.getElementById('statusMsg').innerText = m; }
     </script>
 </body>
 </html>
