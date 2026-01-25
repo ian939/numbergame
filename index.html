@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>1호선 꼬마 기관사</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -19,7 +19,7 @@
         .line1-blue { background-color: #0052A4; }
         
         .platform {
-            height: 160px;
+            height: 140px;
             background: linear-gradient(to bottom, #94a3b8 0%, #64748b 100%);
             position: relative;
             border-top: 8px solid #475569;
@@ -30,35 +30,36 @@
             background: #fbbf24;
             width: 100%;
             position: absolute;
-            top: 25px;
+            top: 15px;
             background-image: repeating-linear-gradient(90deg, transparent, transparent 20px, #d97706 20px, #d97706 40px);
         }
 
         .train-car {
-            height: 220px;
+            height: 200px;
             background: #e2e8f0;
-            border: 6px solid #0052A4;
+            border: 5px solid #0052A4;
             border-radius: 20px;
             position: relative;
             box-shadow: inset 0 -10px 0 rgba(0,0,0,0.1);
         }
 
         .car-display {
-            height: 100px;
+            min-height: 90px;
             background: #bae6fd;
-            border: 4px solid #0052A4;
-            margin: 15px 10px;
+            border: 3px solid #0052A4;
+            margin: 10px 8px;
             border-radius: 12px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             box-shadow: inset 0 4px 8px rgba(0,0,0,0.2);
+            padding: 4px;
         }
 
         .door-container {
-            width: 90px;
-            height: 110px;
+            width: 80px;
+            height: 100px;
             background: #94a3b8;
             position: absolute;
             bottom: 0;
@@ -80,22 +81,22 @@
         .door-container.open .door-right { transform: translateX(95%); }
 
         .lever-track {
-            width: 80px;
-            height: 240px;
+            width: 70px;
+            height: 220px;
             background: #1a202c;
-            border-radius: 40px;
-            border: 6px solid #000;
+            border-radius: 35px;
+            border: 5px solid #000;
             position: relative;
             box-shadow: inset 5px 5px 15px rgba(0,0,0,0.8);
         }
         .lever-knob {
-            width: 100px;
-            height: 60px;
+            width: 90px;
+            height: 55px;
             background: linear-gradient(to bottom, #ef4444, #b91c1c);
             border: 4px solid #7f1d1d;
             border-radius: 15px;
             position: absolute;
-            left: -16px; 
+            left: -15px; 
             cursor: grab;
             box-shadow: 0 8px 15px rgba(0,0,0,0.6);
             display: flex;
@@ -107,14 +108,14 @@
 
         .arcade-btn {
             background: #ef4444;
-            border-bottom: 8px solid #991b1b;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            border-bottom: 6px solid #991b1b;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.4);
             transition: all 0.1s;
         }
         .arcade-btn.active {
             background: #22c55e;
             border-bottom-width: 2px;
-            transform: translateY(6px);
+            transform: translateY(4px);
         }
 
         @keyframes bgMove {
@@ -130,61 +131,63 @@
         #startOverlay {
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.8);
+            background: rgba(0,0,0,0.9);
             z-index: 1000;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             color: white;
+            padding: 20px;
         }
 
         .timer-badge {
             background: #ef4444;
             color: white;
-            padding: 4px 12px;
+            padding: 4px 16px;
             border-radius: 99px;
-            font-size: 1.5rem;
+            font-size: 1.25rem;
             animation: pulse 1s infinite;
         }
         @keyframes pulse {
             0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
+            50% { opacity: 0.7; }
         }
     </style>
 </head>
 <body class="h-screen flex text-gray-900">
 
     <div id="startOverlay">
-        <h1 class="text-6xl font-bold mb-8 text-center">1호선 꼬마 기관사</h1>
-        <button onclick="startGame()" class="bg-blue-600 hover:bg-blue-500 text-white text-4xl px-12 py-6 rounded-full shadow-2xl transition transform hover:scale-110 active:scale-95">
+        <h1 class="text-5xl md:text-6xl font-bold mb-8 text-center">1호선 꼬마 기관사</h1>
+        <button onclick="startGame()" class="bg-blue-600 hover:bg-blue-500 text-white text-3xl md:text-4xl px-12 py-6 rounded-full shadow-2xl transition transform hover:scale-105 active:scale-95">
             운전 시작하기! 🚀
         </button>
-        <p class="mt-6 text-xl text-gray-400">10초 안에 출발하지 않으면 승객들이 화를 내요!</p>
+        <p class="mt-6 text-xl text-gray-300">20초 안에 출발하지 않으면 승객들이 화를 내요!</p>
     </div>
 
-    <!-- 왼쪽: 지하철 시물레이션 70% -->
+    <!-- 왼쪽: 지하철 시뮬레이션 70% -->
     <div id="world" class="w-[70%] h-full flex flex-col relative overflow-hidden bg-sky-50">
         
-        <div id="landscape" class="flex-grow flex flex-col justify-end pb-24 relative">
-            <div class="absolute top-10 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-4">
-                <div class="bg-white border-4 border-[#0052A4] rounded-full px-12 py-3 shadow-2xl flex items-center gap-4">
-                    <div class="w-12 h-12 line1-blue rounded-full text-white flex items-center justify-center font-bold text-2xl">1</div>
-                    <div id="stationName" class="text-4xl font-black text-gray-800">서울역</div>
-                    <div class="text-xl text-blue-600 font-bold ml-2" id="stationStatus">정차 중</div>
+        <div id="landscape" class="flex-grow flex flex-col justify-end pb-20 relative">
+            <!-- 역 정보판 최적화 -->
+            <div class="absolute top-6 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 w-full px-4">
+                <div class="bg-white border-4 border-[#0052A4] rounded-full px-8 py-2 shadow-xl flex items-center gap-3 max-w-full">
+                    <div class="w-10 h-10 line1-blue rounded-full text-white flex items-center justify-center font-bold text-xl shrink-0">1</div>
+                    <div id="stationName" class="text-2xl md:text-3xl font-black text-gray-800 truncate">서울역</div>
+                    <div class="text-lg text-blue-600 font-bold shrink-0" id="stationStatus">정차 중</div>
                 </div>
                 <div id="timerContainer" class="hidden">
-                    <span class="timer-badge">출발까지: <span id="timeLeft">10</span>초</span>
+                    <span class="timer-badge">출발까지: <span id="timeLeft">20</span>초</span>
                 </div>
             </div>
 
-            <div id="train" class="flex gap-4 px-10 relative z-20">
+            <div id="train" class="flex gap-3 px-6 relative z-20">
                 <!-- 칸 1 -->
                 <div id="car-1" class="train-car flex-1">
-                    <div class="absolute -top-10 left-1/2 -translate-x-1/2 text-xl font-bold text-blue-900">1호차</div>
+                    <div class="absolute -top-8 left-1/2 -translate-x-1/2 text-lg font-bold text-blue-900 bg-white/80 px-2 rounded">1호차</div>
                     <div class="car-display" id="display-1">
-                        <div class="text-2xl" id="count-1">🧒 x 0</div>
-                        <div class="text-lg text-red-500 font-bold" id="off-1">🏃 x 0 (내릴 분)</div>
+                        <div class="text-xl md:text-2xl" id="count-1">🧒 x 0</div>
+                        <div class="text-sm md:text-base text-red-500 font-bold" id="off-1">🏃 x 0 (내릴 분)</div>
                     </div>
                     <div id="door-1" class="door-container">
                         <div class="door-leaf door-left"></div>
@@ -193,10 +196,10 @@
                 </div>
                 <!-- 칸 2 -->
                 <div id="car-2" class="train-car flex-1">
-                    <div class="absolute -top-10 left-1/2 -translate-x-1/2 text-xl font-bold text-blue-900">2호차</div>
+                    <div class="absolute -top-8 left-1/2 -translate-x-1/2 text-lg font-bold text-blue-900 bg-white/80 px-2 rounded">2호차</div>
                     <div class="car-display" id="display-2">
-                        <div class="text-2xl" id="count-2">👧 x 0</div>
-                        <div class="text-lg text-red-500 font-bold" id="off-2">🏃 x 0 (내릴 분)</div>
+                        <div class="text-xl md:text-2xl" id="count-2">👧 x 0</div>
+                        <div class="text-sm md:text-base text-red-500 font-bold" id="off-2">🏃 x 0 (내릴 분)</div>
                     </div>
                     <div id="door-2" class="door-container">
                         <div class="door-leaf door-left"></div>
@@ -205,10 +208,10 @@
                 </div>
                 <!-- 칸 3 -->
                 <div id="car-3" class="train-car flex-1">
-                    <div class="absolute -top-10 left-1/2 -translate-x-1/2 text-xl font-bold text-blue-900">3호차</div>
+                    <div class="absolute -top-8 left-1/2 -translate-x-1/2 text-lg font-bold text-blue-900 bg-white/80 px-2 rounded">3호차</div>
                     <div class="car-display" id="display-3">
-                        <div class="text-2xl" id="count-3">🧑 x 0</div>
-                        <div class="text-lg text-red-500 font-bold" id="off-3">🏃 x 0 (내릴 분)</div>
+                        <div class="text-xl md:text-2xl" id="count-3">🧑 x 0</div>
+                        <div class="text-sm md:text-base text-red-500 font-bold" id="off-3">🏃 x 0 (내릴 분)</div>
                     </div>
                     <div id="door-3" class="door-container">
                         <div class="door-leaf door-left"></div>
@@ -217,10 +220,10 @@
                 </div>
                 <!-- 칸 4 -->
                 <div id="car-4" class="train-car flex-1">
-                    <div class="absolute -top-10 left-1/2 -translate-x-1/2 text-xl font-bold text-blue-900">4호차</div>
+                    <div class="absolute -top-8 left-1/2 -translate-x-1/2 text-lg font-bold text-blue-900 bg-white/80 px-2 rounded">4호차</div>
                     <div class="car-display" id="display-4">
-                        <div class="text-2xl" id="count-4">👩 x 0</div>
-                        <div class="text-lg text-red-500 font-bold" id="off-4">🏃 x 0 (내릴 분)</div>
+                        <div class="text-xl md:text-2xl" id="count-4">👩 x 0</div>
+                        <div class="text-sm md:text-base text-red-500 font-bold" id="off-4">🏃 x 0 (내릴 분)</div>
                     </div>
                     <div id="door-4" class="door-container">
                         <div class="door-leaf door-left"></div>
@@ -230,51 +233,52 @@
             </div>
         </div>
 
+        <!-- 하단 승강장 최적화 -->
         <div class="platform w-full overflow-hidden">
             <div class="yellow-line"></div>
-            <div id="platform-people" class="flex justify-around items-end h-full pb-6 px-10">
+            <div id="platform-people" class="flex justify-around items-end h-full pb-4 px-6">
                 <div class="flex flex-col items-center">
-                    <span class="text-blue-700 font-bold">1번 승강장</span>
-                    <div id="waiting-1" class="text-3xl bg-white/50 rounded-lg px-2">👤 x 0</div>
+                    <span class="text-blue-800 font-bold text-sm">1번 승강장</span>
+                    <div id="waiting-1" class="text-xl md:text-2xl bg-white/60 rounded-lg px-2 py-1">👤 x 0</div>
                 </div>
                 <div class="flex flex-col items-center">
-                    <span class="text-blue-700 font-bold">2번 승강장</span>
-                    <div id="waiting-2" class="text-3xl bg-white/50 rounded-lg px-2">👤 x 0</div>
+                    <span class="text-blue-800 font-bold text-sm">2번 승강장</span>
+                    <div id="waiting-2" class="text-xl md:text-2xl bg-white/60 rounded-lg px-2 py-1">👤 x 0</div>
                 </div>
                 <div class="flex flex-col items-center">
-                    <span class="text-blue-700 font-bold">3번 승강장</span>
-                    <div id="waiting-3" class="text-3xl bg-white/50 rounded-lg px-2">👤 x 0</div>
+                    <span class="text-blue-800 font-bold text-sm">3번 승강장</span>
+                    <div id="waiting-3" class="text-xl md:text-2xl bg-white/60 rounded-lg px-2 py-1">👤 x 0</div>
                 </div>
                 <div class="flex flex-col items-center">
-                    <span class="text-blue-700 font-bold">4번 승강장</span>
-                    <div id="waiting-4" class="text-3xl bg-white/50 rounded-lg px-2">👤 x 0</div>
+                    <span class="text-blue-800 font-bold text-sm">4번 승강장</span>
+                    <div id="waiting-4" class="text-xl md:text-2xl bg-white/60 rounded-lg px-2 py-1">👤 x 0</div>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- 오른쪽: 조종석 30% -->
-    <div class="w-[30%] h-full bg-slate-800 border-l-8 border-slate-900 flex flex-col p-6 items-center">
-        <h2 class="text-white text-3xl font-bold mb-8">기관사 조종석</h2>
+    <div class="w-[30%] h-full bg-slate-800 border-l-8 border-slate-900 flex flex-col p-4 items-center overflow-y-auto">
+        <h2 class="text-white text-2xl md:text-3xl font-bold mb-6 text-center">기관사 조종석</h2>
         
-        <div class="w-full grid grid-cols-2 gap-6 mb-10">
-            <button onclick="toggleDoor(1)" id="btn-1" class="arcade-btn h-24 rounded-full text-white text-2xl font-bold">1번 문</button>
-            <button onclick="toggleDoor(2)" id="btn-2" class="arcade-btn h-24 rounded-full text-white text-2xl font-bold">2번 문</button>
-            <button onclick="toggleDoor(3)" id="btn-3" class="arcade-btn h-24 rounded-full text-white text-2xl font-bold">3번 문</button>
-            <button onclick="toggleDoor(4)" id="btn-4" class="arcade-btn h-24 rounded-full text-white text-2xl font-bold">4번 문</button>
+        <div class="w-full grid grid-cols-2 gap-4 mb-8">
+            <button onclick="toggleDoor(1)" id="btn-1" class="arcade-btn h-20 md:h-24 rounded-full text-white text-xl md:text-2xl font-bold">1번</button>
+            <button onclick="toggleDoor(2)" id="btn-2" class="arcade-btn h-20 md:h-24 rounded-full text-white text-xl md:text-2xl font-bold">2번</button>
+            <button onclick="toggleDoor(3)" id="btn-3" class="arcade-btn h-20 md:h-24 rounded-full text-white text-xl md:text-2xl font-bold">3번</button>
+            <button onclick="toggleDoor(4)" id="btn-4" class="arcade-btn h-20 md:h-24 rounded-full text-white text-xl md:text-2xl font-bold">4번</button>
         </div>
 
-        <div class="flex flex-col items-center w-full bg-slate-700 p-6 rounded-3xl border-4 border-slate-600 shadow-inner">
-            <div class="flex justify-between w-full px-2 text-white font-bold mb-4 text-xl">
-                <span class="text-green-400">출발 (UP)</span>
-                <span class="text-red-400">정지 (DOWN)</span>
+        <div class="flex flex-col items-center w-full bg-slate-700 p-4 rounded-3xl border-4 border-slate-600 shadow-inner">
+            <div class="flex justify-between w-full px-2 text-white font-bold mb-3 text-lg">
+                <span class="text-green-400">출발 ▲</span>
+                <span class="text-red-400">정지 ▼</span>
             </div>
             <div class="lever-track" id="leverTrack">
-                <div id="leverKnob" class="lever-knob" style="top: 170px;"></div>
+                <div id="leverKnob" class="lever-knob" style="top: 155px;"></div>
             </div>
         </div>
 
-        <div id="statusMsg" class="mt-auto bg-black/60 text-yellow-300 p-4 rounded-2xl w-full text-center text-xl border-2 border-yellow-500/50 min-h-[80px] flex items-center justify-center">
+        <div id="statusMsg" class="mt-4 bg-black/60 text-yellow-300 p-3 rounded-2xl w-full text-center text-lg border-2 border-yellow-500/50 min-h-[70px] flex items-center justify-center">
             운전 준비 완료!
         </div>
     </div>
@@ -288,13 +292,13 @@
             isMoving: false,
             speed: 0,
             doors: [false, false, false, false],
-            carPeople: [3, 2, 4, 1],
+            carPeople: [5, 4, 8, 3],
             waitingPeople: [0, 0, 0, 0],
-            leavingPeople: [0, 0, 0, 0], // 내릴 사람
+            leavingPeople: [0, 0, 0, 0],
             distToNext: 0,
-            maxPeople: 10,
+            maxPeople: 30, // 30명으로 증가
             audioStarted: false,
-            timeLeft: 10, // 10초 타이머
+            timeLeft: 20,
             isAngry: false
         };
 
@@ -326,7 +330,7 @@
 
         function setTrainSound(speed) {
             if (!audioCtx) return;
-            const volume = Math.min(speed / 100, 0.15);
+            const volume = Math.min(speed / 100, 0.12);
             trainGain.gain.setTargetAtTime(volume, audioCtx.currentTime, 0.1);
             trainOsc.frequency.setTargetAtTime(40 + speed, audioCtx.currentTime, 0.1);
         }
@@ -336,9 +340,9 @@
             msg.lang = 'ko-KR';
             msg.rate = 1.0;
             if (isInit) {
-                msg.text = `기관사님, 반갑습니다. 이번 역은 ${stationName}입니다. 안전 운행 부탁드립니다.`;
+                msg.text = `반가워요 기관사님. 이번 역은 ${stationName}입니다. 안전하게 운전해 주세요.`;
             } else {
-                msg.text = `이번 역은 ${stationName}, ${stationName} 역입니다. 내리실 분은 미리 준비하시기 바랍니다.`;
+                msg.text = `이번 역은 ${stationName}, ${stationName} 역입니다. 내리실 분은 미리 준비해 주세요.`;
             }
             window.speechSynthesis.speak(msg);
         }
@@ -353,7 +357,7 @@
         }
 
         function startStationTimer() {
-            state.timeLeft = 10;
+            state.timeLeft = 20;
             state.isAngry = false;
             document.getElementById('timerContainer').classList.remove('hidden');
             document.getElementById('timeLeft').innerText = state.timeLeft;
@@ -365,9 +369,10 @@
                     if (state.timeLeft <= 0) {
                         state.timeLeft = 0;
                         state.isAngry = true;
-                        showMsg("💢 승객들이 화가 났어요! 어서 출발하세요!");
+                        showMsg("💢 승객들이 너무 늦다고 화가 났어요! 출발하세요!");
                     }
                     document.getElementById('timeLeft').innerText = state.timeLeft;
+                    renderAll();
                 }
             }, 1000);
         }
@@ -385,14 +390,14 @@
             const onMove = (clientY) => {
                 if (!isDragging) return;
                 const rect = track.getBoundingClientRect();
-                let newTop = clientY - rect.top - 30;
+                let newTop = clientY - rect.top - 27;
                 if (newTop < 10) newTop = 10;
-                if (newTop > 170) newTop = 170;
+                if (newTop > 155) newTop = 155;
                 knob.style.top = newTop + 'px';
-                state.speed = (170 - newTop) / 1.5;
+                state.speed = (155 - newTop) / 1.2;
                 setTrainSound(state.speed);
-                if (state.speed > 5) tryStart();
-                else if (state.speed < 2 && state.isMoving) tryStop();
+                if (state.speed > 8) tryStart();
+                else if (state.speed < 3 && state.isMoving) tryStop();
             };
 
             knob.addEventListener('mousedown', () => { isDragging = true; });
@@ -405,31 +410,37 @@
 
         function generateStationData() {
             for(let i=0; i<4; i++) {
-                state.waitingPeople[i] = Math.floor(Math.random() * 5) + 3;
+                // 수용 인원이 늘어남에 따라 대기 인원과 내릴 인원을 더 많이 생성
+                state.waitingPeople[i] = Math.floor(Math.random() * 10) + 5;
                 state.leavingPeople[i] = Math.floor(Math.random() * (state.carPeople[i] + 1));
             }
         }
 
         function renderAll() {
             for(let i=1; i<=4; i++) {
-                // 내부 승객 및 내릴 사람 표시
                 document.getElementById(`count-${i}`).innerText = `${carEmojis[i-1]} x ${state.carPeople[i-1]}${state.isAngry ? ' 💢' : ''}`;
                 document.getElementById(`off-${i}`).innerText = `🏃 x ${state.leavingPeople[i-1]} (내릴 분)`;
                 
-                // 승강장 대기 인원
                 const wait = document.getElementById(`waiting-${i}`);
                 wait.innerText = state.isMoving ? '' : `👤 x ${state.waitingPeople[i-1]}`;
 
                 const car = document.getElementById(`car-${i}`);
-                if (state.carPeople[i-1] >= state.maxPeople) car.classList.add('border-red-600', 'bg-red-100');
-                else car.classList.remove('border-red-600', 'bg-red-100');
+                // 30명에 가까워지면 색상 변화로 경고
+                if (state.carPeople[i-1] >= state.maxPeople) {
+                    car.classList.add('border-red-600', 'bg-red-200');
+                } else if (state.carPeople[i-1] >= 25) {
+                    car.classList.add('border-orange-500', 'bg-orange-100');
+                    car.classList.remove('border-red-600', 'bg-red-200');
+                } else {
+                    car.classList.remove('border-red-600', 'bg-red-200', 'border-orange-500', 'bg-orange-100');
+                }
             }
             document.getElementById('stationName').innerText = stations[state.stationIdx];
         }
 
         function toggleDoor(num) {
             if (state.isMoving) {
-                showMsg("열차가 달릴 때는 문을 열 수 없어요!");
+                showMsg("칙칙폭폭 달릴 때는 문을 열 수 없어요!");
                 return;
             }
             state.doors[num-1] = !state.doors[num-1];
@@ -453,7 +464,7 @@
             osc.connect(g);
             g.connect(audioCtx.destination);
             osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-            g.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            g.gain.setValueAtTime(0.05, audioCtx.currentTime);
             g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
             osc.start();
             osc.stop(audioCtx.currentTime + dur);
@@ -464,14 +475,13 @@
             let changed = false;
             state.doors.forEach((isOpen, idx) => {
                 if (isOpen) {
-                    // 1. 먼저 내리기
+                    // 내리기와 타기가 동시에 일어남 (현실적인 처리)
                     if (state.leavingPeople[idx] > 0) {
                         state.leavingPeople[idx]--;
                         state.carPeople[idx]--;
                         changed = true;
                     } 
-                    // 2. 다 내렸으면 타기
-                    else if (state.waitingPeople[idx] > 0 && state.carPeople[idx] < state.maxPeople) {
+                    if (state.waitingPeople[idx] > 0 && state.carPeople[idx] < state.maxPeople) {
                         state.waitingPeople[idx]--;
                         state.carPeople[idx]++;
                         changed = true;
@@ -483,18 +493,18 @@
 
         function tryStart() {
             if (state.doors.some(d => d)) {
-                showMsg("문을 모두 닫아야 출발할 수 있어요!");
+                showMsg("문을 모두 닫아야 열차가 출발해요!");
                 state.speed = 0;
-                document.getElementById('leverKnob').style.top = '170px';
+                document.getElementById('leverKnob').style.top = '155px';
                 setTrainSound(0);
                 return;
             }
             if (!state.isMoving) {
                 state.isMoving = true;
                 stopStationTimer();
-                document.getElementById('stationStatus').innerText = "이동 중...";
+                document.getElementById('stationStatus').innerText = "달리는 중";
                 document.getElementById('world').classList.add('moving-bg');
-                showMsg("열차가 출발합니다! 씽씽~");
+                showMsg("열차가 출발합니다! 다음 역으로 고고~");
                 renderAll();
             }
         }
@@ -504,7 +514,7 @@
                 state.isMoving = false;
                 document.getElementById('world').classList.remove('moving-bg');
                 setTrainSound(0);
-                if (state.distToNext > 40) {
+                if (state.distToNext > 50) {
                     state.stationIdx = (state.stationIdx + 1) % stations.length;
                     state.distToNext = 0;
                     generateStationData();
@@ -512,15 +522,15 @@
                 }
                 startStationTimer();
                 document.getElementById('stationStatus').innerText = "정차 중";
-                showMsg("정거장에 도착했습니다. 문을 열어주세요.");
+                showMsg("역에 도착했습니다! 문을 열어주세요.");
                 renderAll();
             }
         }
 
         function updateDrive() {
             if (state.isMoving) {
-                state.distToNext += state.speed * 0.1;
-                if (state.distToNext > 80) showMsg("곧 역에 도착합니다. 속도를 줄여주세요!");
+                state.distToNext += state.speed * 0.12;
+                if (state.distToNext > 85) showMsg("곧 역에 도착합니다! 래버를 내려주세요.");
             }
         }
 
