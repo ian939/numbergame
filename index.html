@@ -15,29 +15,56 @@
             user-select: none;
             touch-action: none;
             height: 100vh;
+            width: 100vw;
+            margin: 0;
         }
 
         .line1-blue { background-color: #0052A4; }
         
-        /* 전체 레이아웃 조정: 빈 공간 제거를 위해 flex 구조 강화 */
-        .game-container {
+        /* 전체 컨테이너를 Flex로 설정하여 상하 배치를 고정 */
+        .main-layout {
             display: flex;
-            flex-direction: column;
-            height: 100%;
-            justify-content: space-between;
+            height: 100vh;
+            width: 100vw;
         }
 
-        .landscape-area {
-            flex: 1;
+        /* 왼쪽 게임 영역 (70%) */
+        .game-view {
+            width: 70%;
+            height: 100%;
             display: flex;
             flex-direction: column;
-            justify-content: flex-end; /* 기차를 아래쪽으로 붙임 */
-            padding-bottom: 0;
+            background-color: #f0f9ff;
             position: relative;
         }
 
+        /* 상단 유연한 공간 (하늘) */
+        .sky-area {
+            flex: 1; /* 남는 공간을 모두 차지 */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 20px;
+        }
+
+        /* 기차와 승강장을 묶는 하단 고정 영역 */
+        .train-station-area {
+            flex-shrink: 0; /* 절대 줄어들지 않음 */
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .train-track-area {
+            padding: 0 20px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            z-index: 20;
+        }
+
         .platform {
-            height: 120px; /* 아이패드 고려하여 높이 축소 */
+            height: 110px; /* 높이를 조금 더 줄여 안전하게 확보 */
             background: linear-gradient(to bottom, #94a3b8 0%, #64748b 100%);
             position: relative;
             border-top: 6px solid #475569;
@@ -45,40 +72,40 @@
         }
         
         .yellow-line {
-            height: 10px;
+            height: 8px;
             background: #fbbf24;
             width: 100%;
             position: absolute;
-            top: 10px;
+            top: 8px;
             background-image: repeating-linear-gradient(90deg, transparent, transparent 20px, #d97706 20px, #d97706 40px);
         }
 
         .train-car {
-            height: 180px; /* 높이 약간 축소하여 공간 확보 */
+            flex: 1;
+            height: 170px;
             background: #e2e8f0;
             border: 5px solid #0052A4;
-            border-radius: 15px;
+            border-radius: 12px 12px 0 0;
             position: relative;
-            box-shadow: inset 0 -8px 0 rgba(0,0,0,0.1);
+            box-shadow: inset 0 -5px 0 rgba(0,0,0,0.1);
         }
 
         .car-display {
-            min-height: 80px;
             background: #bae6fd;
             border: 3px solid #0052A4;
-            margin: 8px 6px;
-            border-radius: 10px;
+            margin: 8px 5px;
+            border-radius: 8px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            box-shadow: inset 0 4px 8px rgba(0,0,0,0.2);
-            padding: 2px;
+            height: 75px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
         }
 
         .door-container {
-            width: 70px;
-            height: 90px;
+            width: 60px;
+            height: 80px;
             background: #94a3b8;
             position: absolute;
             bottom: 0;
@@ -86,7 +113,7 @@
             transform: translateX(-50%);
             display: flex;
             border: 2px solid #0052A4;
-            z-index: 20;
+            z-index: 21;
             border-bottom: none;
         }
         .door-leaf {
@@ -99,52 +126,72 @@
         .door-container.open .door-left { transform: translateX(-95%); }
         .door-container.open .door-right { transform: translateX(95%); }
 
-        /* 조종석 디자인 최적화 */
+        /* 조종석 (30%) */
+        .control-panel {
+            width: 30%;
+            height: 100%;
+            background-color: #1e293b;
+            border-left: 6px solid #0f172a;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            color: white;
+            overflow-y: auto;
+        }
+
         .lever-track {
             width: 60px;
-            height: 180px;
-            background: #1a202c;
+            height: 160px;
+            background: #000;
             border-radius: 30px;
-            border: 4px solid #000;
             position: relative;
-            box-shadow: inset 4px 4px 10px rgba(0,0,0,0.8);
+            margin: 10px 0;
         }
         .lever-knob {
             width: 80px;
-            height: 50px;
+            height: 45px;
             background: linear-gradient(to bottom, #ef4444, #b91c1c);
-            border: 3px solid #7f1d1d;
-            border-radius: 12px;
+            border-radius: 10px;
             position: absolute;
-            left: -13px; 
-            cursor: grab;
-            box-shadow: 0 6px 12px rgba(0,0,0,0.6);
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            left: -10px;
+            cursor: pointer;
             z-index: 100;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
         }
 
         .arcade-btn {
             background: #ef4444;
-            border-bottom: 6px solid #991b1b;
-            box-shadow: 0 6px 10px rgba(0,0,0,0.4);
-            transition: all 0.1s;
+            border-bottom: 5px solid #991b1b;
+            border-radius: 50%;
+            aspect-ratio: 1;
+            font-weight: bold;
+            font-size: 1.25rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
         }
         .arcade-btn.active {
             background: #22c55e;
-            border-bottom-width: 2px;
+            border-bottom-width: 1px;
             transform: translateY(4px);
         }
 
-        @keyframes bgMove {
-            from { background-position: 0 0; }
-            to { background-position: -1200px 0; }
-        }
         .moving-bg {
             animation: bgMove 5s linear infinite;
             background-image: linear-gradient(90deg, #f0f9ff 0%, #e0f2fe 50%, #f0f9ff 100%);
             background-size: 1200px 100%;
+        }
+        @keyframes bgMove {
+            from { background-position: 0 0; }
+            to { background-position: -1200px 0; }
+        }
+
+        .score-box {
+            background: linear-gradient(to bottom, #ffd700, #ffa500);
+            color: black;
+            padding: 10px;
+            border-radius: 15px;
+            text-align: center;
+            font-weight: 900;
+            border: 3px solid #b8860b;
         }
 
         #startOverlay {
@@ -157,74 +204,53 @@
             align-items: center;
             justify-content: center;
             color: white;
+            text-align: center;
             padding: 20px;
-        }
-
-        .timer-badge {
-            background: #ef4444;
-            color: white;
-            padding: 4px 14px;
-            border-radius: 99px;
-            font-size: 1.1rem;
-            animation: pulse 1s infinite;
-        }
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.7; }
-        }
-
-        .score-box {
-            background: linear-gradient(to bottom, #ffd700, #ffa500);
-            border: 3px solid #b8860b;
-            color: #000;
-            padding: 8px 15px;
-            border-radius: 12px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
         }
     </style>
 </head>
-<body class="flex text-gray-900">
+<body>
 
-    <!-- 시작 화면 -->
     <div id="startOverlay">
-        <h1 class="text-4xl md:text-6xl font-bold mb-6 text-center text-blue-400">1호선 베스트 기관사</h1>
-        <button onclick="startGame()" class="bg-yellow-500 hover:bg-yellow-400 text-black text-2xl md:text-4xl px-10 py-5 rounded-full shadow-2xl transition transform hover:scale-105 active:scale-95 font-black">
+        <h1 class="text-5xl font-bold mb-6 text-blue-400">1호선 베스트 기관사</h1>
+        <button onclick="startGame()" class="bg-yellow-500 text-black text-3xl px-12 py-6 rounded-full font-black shadow-2xl transition hover:scale-105 active:scale-95">
             운전 시작! 🚀
         </button>
-        <p class="mt-8 text-lg text-gray-300 text-center">
-            승객들을 모두 태우고 내려주세요!<br>
-            30초가 지나면 점수가 깎여요! (최대 50명)
+        <p class="mt-8 text-xl text-gray-300">
+            승객들을 안전하게 태워주세요!<br>
+            제한 시간 30초! 한 칸에 50명까지 타요!
         </p>
     </div>
 
-    <!-- 왼쪽: 지하철 시뮬레이션 70% -->
-    <div id="world" class="w-[70%] h-full relative overflow-hidden bg-sky-50">
-        <div class="game-container">
-            <!-- 상단 배경 구역 -->
-            <div class="landscape-area" id="landscape">
-                <!-- 역 정보판 (조금 더 위로 배치) -->
-                <div class="absolute top-4 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 w-full px-2">
-                    <div class="bg-white border-4 border-[#0052A4] rounded-full px-6 py-2 shadow-lg flex items-center gap-3">
-                        <div class="w-8 h-8 line1-blue rounded-full text-white flex items-center justify-center font-bold text-lg">1</div>
-                        <div id="stationName" class="text-xl md:text-3xl font-black text-gray-800">서울역</div>
-                        <div class="text-base text-blue-600 font-bold" id="stationStatus">정차 중</div>
-                    </div>
-                    <div id="timerContainer" class="hidden">
-                        <span class="timer-badge">출발까지: <span id="timeLeft">30</span>초</span>
+    <div class="main-layout">
+        <!-- 게임 시각화 (70%) -->
+        <div id="world" class="game-view">
+            <div class="sky-area">
+                <!-- 역 이름판 -->
+                <div class="bg-white border-4 border-[#0052A4] rounded-full px-8 py-2 shadow-lg flex items-center gap-3">
+                    <div class="w-10 h-10 line1-blue rounded-full text-white flex items-center justify-center font-bold text-xl">1</div>
+                    <div id="stationName" class="text-3xl font-black text-gray-800">서울역</div>
+                    <div class="text-lg text-blue-600 font-bold" id="stationStatus">정차 중</div>
+                </div>
+                <div id="timerContainer" class="mt-4 hidden">
+                    <div class="bg-red-500 text-white px-6 py-2 rounded-full text-xl animate-pulse">
+                        출발까지: <span id="timeLeft">30</span>초
                     </div>
                 </div>
+            </div>
 
-                <!-- 지하철 차량 -->
-                <div id="train" class="flex gap-2 px-4 relative z-20 mb-[-1px]">
+            <div class="train-station-area">
+                <!-- 기차 구역 -->
+                <div id="train" class="train-track-area">
                     <script>
-                        const carColors = ["🧒", "👧", "🧑", "👩"];
+                        const emojis = ["🧒", "👧", "🧑", "👩"];
                         for(let i=1; i<=4; i++) {
                             document.write(`
-                                <div id="car-${i}" class="train-car flex-1">
+                                <div id="car-${i}" class="train-car">
                                     <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-sm font-bold text-blue-900 bg-white/80 px-2 rounded">${i}호차</div>
-                                    <div class="car-display" id="display-${i}">
-                                        <div class="text-lg md:text-2xl" id="count-${i}">${carColors[i-1]} x 0</div>
-                                        <div class="text-xs md:text-sm text-red-600 font-bold" id="off-${i}">🏃 x 0 (내릴 분)</div>
+                                    <div class="car-display">
+                                        <div class="text-xl font-bold" id="count-${i}">${emojis[i-1]} x 0</div>
+                                        <div class="text-sm text-red-600 font-bold" id="off-${i}">🏃 x 0 (내릴 분)</div>
                                     </div>
                                     <div id="door-${i}" class="door-container">
                                         <div class="door-leaf door-left"></div>
@@ -235,56 +261,54 @@
                         }
                     </script>
                 </div>
-            </div>
-
-            <!-- 하단 승강장 -->
-            <div class="platform">
-                <div class="yellow-line"></div>
-                <div id="platform-people" class="flex justify-around items-end h-full pb-3 px-4">
-                    <script>
-                        for(let i=1; i<=4; i++) {
-                            document.write(`
-                                <div class="flex flex-col items-center">
-                                    <span class="text-blue-800 font-bold text-xs">${i}번 승강장</span>
-                                    <div id="waiting-${i}" class="text-sm md:text-xl bg-white/60 rounded-lg px-2 py-1">👤 x 0</div>
-                                </div>
-                            `);
-                        }
-                    </script>
+                <!-- 승강장 구역 -->
+                <div class="platform">
+                    <div class="yellow-line"></div>
+                    <div class="flex justify-around items-end h-full pb-3 px-4">
+                        <script>
+                            for(let i=1; i<=4; i++) {
+                                document.write(`
+                                    <div class="flex flex-col items-center">
+                                        <span class="text-blue-900 font-bold text-xs">${i}번 승강장</span>
+                                        <div id="waiting-${i}" class="text-lg md:text-2xl bg-white/70 rounded-lg px-3 py-1 font-bold">👤 x 0</div>
+                                    </div>
+                                `);
+                            }
+                        </script>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
 
-    <!-- 오른쪽: 조종석 30% -->
-    <div class="w-[30%] h-full bg-slate-800 border-l-4 border-slate-900 flex flex-col p-4 items-center overflow-hidden">
-        <h2 class="text-white text-xl md:text-2xl font-bold mb-3">기관사 조종석</h2>
-        
-        <!-- 점수판 -->
-        <div class="score-box mb-4 text-center w-full">
-            <div class="text-xs font-bold opacity-70">운전 실력 점수</div>
-            <div id="totalScore" class="text-3xl font-black">0</div>
-        </div>
-        
-        <div class="w-full grid grid-cols-2 gap-3 mb-4">
-            <button onclick="toggleDoor(1)" id="btn-1" class="arcade-btn h-14 md:h-16 rounded-full text-white text-lg font-bold">1번</button>
-            <button onclick="toggleDoor(2)" id="btn-2" class="arcade-btn h-14 md:h-16 rounded-full text-white text-lg font-bold">2번</button>
-            <button onclick="toggleDoor(3)" id="btn-3" class="arcade-btn h-14 md:h-16 rounded-full text-white text-lg font-bold">3번</button>
-            <button onclick="toggleDoor(4)" id="btn-4" class="arcade-btn h-14 md:h-16 rounded-full text-white text-lg font-bold">4번</button>
-        </div>
-
-        <div class="flex flex-col items-center w-full bg-slate-700 p-3 rounded-2xl border-2 border-slate-600 shadow-inner">
-            <div class="flex justify-between w-full px-2 text-white font-bold mb-2 text-base">
-                <span class="text-green-400">출발 ▲</span>
-                <span class="text-red-400">정지 ▼</span>
+        <!-- 조종실 (30%) -->
+        <div class="control-panel">
+            <h2 class="text-2xl font-bold mb-4 text-center">기관사 조종석</h2>
+            
+            <div class="score-box mb-4">
+                <div class="text-sm">운전 점수</div>
+                <div id="totalScore" class="text-4xl">0</div>
             </div>
-            <div class="lever-track" id="leverTrack">
-                <div id="leverKnob" class="lever-knob" style="top: 120px;"></div>
-            </div>
-        </div>
 
-        <div id="statusMsg" class="mt-auto mb-2 bg-black/60 text-yellow-300 p-2 rounded-xl w-full text-center text-sm md:text-base border-2 border-yellow-500/30 min-h-[60px] flex items-center justify-center">
-            최고의 기관사가 되어보세요!
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <button onclick="toggleDoor(1)" id="btn-1" class="arcade-btn py-4">1번</button>
+                <button onclick="toggleDoor(2)" id="btn-2" class="arcade-btn py-4">2번</button>
+                <button onclick="toggleDoor(3)" id="btn-3" class="arcade-btn py-4">3번</button>
+                <button onclick="toggleDoor(4)" id="btn-4" class="arcade-btn py-4">4번</button>
+            </div>
+
+            <div class="bg-slate-700 p-4 rounded-3xl flex flex-col items-center border-4 border-slate-600">
+                <div class="flex justify-between w-full font-bold text-sm mb-2">
+                    <span class="text-green-400">출발 ▲</span>
+                    <span class="text-red-400">정지 ▼</span>
+                </div>
+                <div class="lever-track" id="leverTrack">
+                    <div id="leverKnob" class="lever-knob" style="top: 110px;"></div>
+                </div>
+            </div>
+
+            <div id="statusMsg" class="mt-auto bg-black/60 text-yellow-300 p-3 rounded-xl text-center text-sm border-2 border-yellow-500/30 min-h-[60px] flex items-center justify-center">
+                오늘도 안전 운행!
+            </div>
         </div>
     </div>
 
@@ -303,7 +327,7 @@
             distToNext: 0,
             maxPeople: 50,
             score: 0,
-            timeLeft: 30, // 30초로 변경
+            timeLeft: 30,
             isAngry: false,
             audioStarted: false
         };
@@ -355,7 +379,7 @@
         }
 
         function startStationTimer() {
-            state.timeLeft = 30; // 30초로 리셋
+            state.timeLeft = 30;
             state.isAngry = false;
             document.getElementById('timerContainer').classList.remove('hidden');
             document.getElementById('timeLeft').innerText = state.timeLeft;
@@ -367,7 +391,7 @@
                     if (state.timeLeft <= 0) {
                         state.timeLeft = 0;
                         state.isAngry = true;
-                        showMsg("💢 승객들이 화가 났어요! 어서 출발하세요!");
+                        showMsg("💢 승객들이 화가 났어요! 점수가 깎이고 있습니다!");
                     }
                     document.getElementById('timeLeft').innerText = state.timeLeft;
                     renderAll();
@@ -383,11 +407,11 @@
             const onMove = (clientY) => {
                 if (!isDragging) return;
                 const rect = track.getBoundingClientRect();
-                let newTop = clientY - rect.top - 25;
+                let newTop = clientY - rect.top - 22;
                 if (newTop < 5) newTop = 5;
-                if (newTop > 125) newTop = 125;
+                if (newTop > 110) newTop = 110;
                 knob.style.top = newTop + 'px';
-                state.speed = (125 - newTop) / 1.0;
+                state.speed = (110 - newTop) / 1.0;
                 setTrainSound(state.speed);
                 if (state.speed > 8) tryStart();
                 else if (state.speed < 3 && state.isMoving) tryStop();
@@ -468,7 +492,7 @@
         function tryStart() {
             if (state.doors.some(d => d)) {
                 showMsg("문을 닫아야 출발할 수 있어요!");
-                state.speed = 0; document.getElementById('leverKnob').style.top = '120px';
+                state.speed = 0; document.getElementById('leverKnob').style.top = '110px';
                 setTrainSound(0); return;
             }
             if (!state.isMoving) {
@@ -480,9 +504,9 @@
                 
                 if (penalty > 0) {
                     state.score = Math.max(0, state.score - penalty);
-                    showMsg(`감점! 승객들을 다 태우지 못했거나 늦었어요! (-${penalty})`);
+                    showMsg(`감점! 승객 ${missedWait + missedLeave}명을 놓쳤어요! (-${penalty})`);
                 } else {
-                    showMsg("완벽해요! 모든 승객을 태우고 정시에 출발합니다!");
+                    showMsg("완벽해요! 모든 승객을 태우고 출발!");
                 }
                 
                 state.isMoving = true;
@@ -514,7 +538,7 @@
         function updateDrive() {
             if (state.isMoving) {
                 state.distToNext += state.speed * 0.12;
-                if (state.distToNext > 85) showMsg("곧 역에 도착합니다! 래버를 내려주세요.");
+                if (state.distToNext > 85) showMsg("곧 역에 도착합니다! 속도를 줄이세요.");
             }
         }
 
